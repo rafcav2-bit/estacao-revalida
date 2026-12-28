@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estação Revalida OSCE • 144 Estações</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --text: #102a43;
+      --muted: #627d98;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --danger: #e11d48;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --border: #d9e2ec;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(16, 42, 67, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Header */
+    header {
+      background: #0f172a; color: #f8fafc; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 9px; background: var(--primary);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { font-size: 11px; color: #94a3b8; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Buttons */
+    button, select, input, textarea { font-family: inherit; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-danger:hover { opacity: 0.92; }
+    .btn-dark { background: #1e293b; color: #f8fafc; border-color: #334155; }
+    .btn-dark:hover { background: #334155; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Mic state indicators */
+    .mic-btn {
+      height: 44px; width: 44px; justify-content: center; font-size: 18px;
+      border-radius: 10px; border: 2px solid #cbd5e1; transition: all 0.15s;
+    }
+    .mic-idle { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .mic-listening { background: #ffe4e6; color: #be123c; border-color: #e11d48; animation: micPulse 1.1s infinite; }
+    .mic-speaking { background: #dcfce7; color: #15803d; border-color: #16a34a; }
+    .mic-processing { background: #dbeafe; color: #1d4ed8; border-color: #2563eb; }
+    .mic-error { background: #ffedd5; color: #c2410c; border-color: #ea580c; }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+    }
+
+    .audio-meter-wrap {
+      display: inline-flex; align-items: center; gap: 6px; min-width: 120px;
+    }
+    .audio-meter-track {
+      width: 78px; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
+    }
+    .audio-meter-fill {
+      height: 100%; width: 0%; background: #16a34a; transition: width 0.08s linear;
+    }
+
+    /* Layout */
+    main { max-width: 1180px; width: 100%; margin: 20px auto; padding: 0 16px 40px; flex: 1; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .stat-box .label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .stat-box .val { font-size: 22px; font-weight: 800; margin-top: 2px; color: var(--text); }
+
+    /* Pills */
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: #e6fffa; color: #0f766e; border: 1px solid #99f6e4;
+    }
+    .pill-gray { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .pill-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .pill-red { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+
+    /* Catalog */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .filters input, .filters select {
+      padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; background: #fff;
+    }
+    .station-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .station-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .station-card h3 { font-size: 14px; line-height: 1.35; }
+    .station-card p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    /* Station Room */
+    .station-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px;
+    }
+    .timer-badge {
+      background: #0f172a; color: #34d399; padding: 7px 14px; border-radius: 999px;
+      font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .candidate-sheet {
+      background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: var(--radius);
+      padding: 16px 18px; margin-bottom: 14px; text-align: left;
+    }
+    .candidate-sheet-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .candidate-sheet h4 { color: var(--warning); font-size: 13px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .candidate-sheet .tasks-box {
+      background: #ffffff; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; margin: 10px 0;
+    }
+    .candidate-sheet ol { padding-left: 18px; font-size: 13px; line-height: 1.55; }
+    .candidate-sheet .alert-note { font-size: 12px; font-weight: 700; color: #92400e; }
+
+    /* Released Exams Bar */
+    .released-exams-bar {
+      background: #f0f9ff; border: 1px solid #bae6fd; border-radius: var(--radius);
+      padding: 12px 14px; margin-bottom: 14px; display: none;
+    }
+    .released-exams-bar.has-items { display: block; }
+    .released-exams-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    /* Chat */
+    .chat-box {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .chat-messages {
+      height: 360px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      background: #f8fafc;
+    }
+    .msg {
+      max-width: 82%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.48;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .msg-user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 3px; }
+    .msg-actor { align-self: flex-start; background: #fff; color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 3px; }
+    .msg-system { align-self: center; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-size: 12px; font-weight: 600; max-width: 95%; }
+    .msg-exam { align-self: flex-start; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; font-size: 13px; max-width: 92%; }
+    .training-bar {
+      background: #ecfdf5; border-top: 1px solid #a7f3d0; border-bottom: 1px solid #a7f3d0;
+      padding: 8px 14px; font-size: 12px; color: #065f46; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .mic-status-bar {
+      padding: 6px 14px; font-size: 12px; color: var(--muted); background: #fff;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #f1f5f9;
+    }
+    .chat-input-area {
+      display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px; background: #fff;
+    }
+    .chat-input-area textarea {
+      flex: 1; min-height: 44px; max-height: 120px; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: 10px; font-size: 14px; resize: vertical;
+    }
+    .chat-input-area textarea:focus { outline: 2px solid #99f6e4; border-color: var(--primary); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 700; font-size: 12px; color: #334155; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; max-width: 640px; width: 100%; max-height: 90vh;
+      overflow-y: auto; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal h3 { margin-bottom: 8px; font-size: 17px; }
+    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+    }
+    .exam-img-zoom {
+      width: 100%; border-radius: 8px; border: 1px solid var(--border); cursor: zoom-in; margin-top: 8px;
+    }
+    .exam-img-zoom.zoomed { cursor: zoom-out; transform: scale(1.65); transform-origin: top left; }
+
+    @media (max-width: 640px) {
+      .msg { max-width: 94%; }
+      .chat-messages { height: 300px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="showView('catalog')">
+    <div class="brand-badge">R</div>
+    <div>
+      <h1>Estação Revalida OSCE</h1>
+      <p>2ª Fase INEP • 144 Estações • Proxy Automático Netlify</p>
+    </div>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-dark btn-sm" onclick="showView('catalog')">📚 Catálogo (144)</button>
+    <button class="btn btn-dark btn-sm" onclick="openMicTestModal()">🎙️ Testar microfone</button>
+    <button class="btn btn-dark btn-sm" onclick="openBlindModal()">🎲 Estação Cega</button>
+    <button class="btn btn-dark btn-sm" onclick="showView('simulado')">⏱️ Simulado (1–10)</button>
+    <button class="btn btn-dark btn-sm" onclick="showView('srs')">🧠 Revisão <span id="dueBadge" class="pill pill-red" style="display:none; padding:1px 6px;">0</span></button>
+    <button class="btn btn-dark btn-sm" onclick="showView('notebook')">📕 Caderno de Erros</button>
+    <button class="btn btn-dark btn-sm" onclick="openApiModal()">🔑 API</button>
+  </div>
+</header>
+
+<main>
+  <!-- VIEW: CATALOG -->
+  <section id="view-catalog" class="view active">
+    <div class="grid-stats">
+      <div class="stat-box"><div class="label">Total de Estações</div><div class="val" id="statTotal">144</div></div>
+      <div class="stat-box"><div class="label">Estações Realizadas</div><div class="val" id="statDone">0</div></div>
+      <div class="stat-box"><div class="label">Pendentes de Revisão</div><div class="val" id="statDue" style="color:var(--danger)">0</div></div>
+      <div class="stat-box"><div class="label">Modo da API</div><div class="val" id="statApiMode" style="font-size:14px; margin-top:6px;">Proxy / Auto</div></div>
+    </div>
+
+    <div id="resumeSimBanner" class="card" style="display:none; background:#eff6ff; border-color:#bfdbfe; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <strong style="color:#1e40af;">Simulado em andamento detectado</strong>
+        <p id="resumeSimText" style="font-size:12px; color:#1e3a8a;"></p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary btn-sm" onclick="resumeSavedSimulation()">Retomar Simulado</button>
+        <button class="btn btn-sm" onclick="discardSavedSimulation()">Descartar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="filters">
+        <input id="searchInput" type="text" placeholder="Buscar por nº, tema ou área..." oninput="renderCatalog()" style="flex:1; min-width:200px;" />
+        <select id="filterSpecialty" onchange="renderCatalog()">
+          <option value="ALL">Todas as Especialidades</option>
+          <option value="Clínica Médica">Clínica Médica</option>
+          <option value="Cirurgia">Cirurgia</option>
+          <option value="Pediatria">Pediatria</option>
+          <option value="Ginecologia e Obstetrícia">Ginecologia e Obstetrícia</option>
+          <option value="Medicina de Família e Comunidade">Medicina de Família e Comunidade</option>
+          <option value="Sala Vermelha">Sala Vermelha</option>
+          <option value="Procedimentos">Procedimentos</option>
+        </select>
+        <select id="filterStatus" onchange="renderCatalog()">
+          <option value="ALL">Todas (Inéditas + Realizadas)</option>
+          <option value="unseen">Apenas Inéditas</option>
+          <option value="seen">Apenas Realizadas</option>
+        </select>
+        <select id="defaultTrainingMode">
+          <option value="learn">Modo: Aprender</option>
+          <option value="guided" selected>Modo: Praticar com ajuda</option>
+          <option value="exam">Modo: Testar sem ajuda</option>
+        </select>
+        <button class="btn btn-sm" onclick="openMicTestModal()">🎙️ Testar microfone</button>
+      </div>
+      <div id="catalogGrid" class="grid-3"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: SIMULADO PERSONALIZADO -->
+  <section id="view-simulado" class="view">
+    <div class="card">
+      <h2 style="font-size:18px; margin-bottom:6px;">⏱️ Simulado Personalizado (1 a 10 estações)</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Monte uma rodada manual ou aleatória, combinando inéditas e realizadas. O progresso é salvo a cada estação para você pausar e retomar depois.</p>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Quantidade de estações (1 a 10)</label>
+          <input id="simCount" type="number" min="1" max="10" value="5" />
+        </div>
+        <div class="form-group">
+          <label>Modo de seleção</label>
+          <select id="simSelectionMode" onchange="toggleManualSimList()">
+            <option value="random">Aleatória</option>
+            <option value="manual">Manual (escolher na lista)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Composição (para modo aleatório)</label>
+          <select id="simMixMode">
+            <option value="mixed">Combinar Inéditas e Realizadas</option>
+            <option value="unseen">Apenas Inéditas</option>
+            <option value="seen">Apenas Realizadas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Filtro de especialidade</label>
+          <select id="simSpecialty">
+            <option value="ALL">Todas as Especialidades</option>
+            <option value="Clínica Médica">Clínica Médica</option>
+            <option value="Cirurgia">Cirurgia</option>
+            <option value="Pediatria">Pediatria</option>
+            <option value="Ginecologia e Obstetrícia">Ginecologia e Obstetrícia</option>
+            <option value="Medicina de Família e Comunidade">Medicina de Família e Comunidade</option>
+            <option value="Sala Vermelha">Sala Vermelha</option>
+            <option value="Procedimentos">Procedimentos</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="manualSimContainer" style="display:none; margin-top:10px; border:1px solid var(--border); border-radius:8px; padding:10px; max-height:240px; overflow-y:auto;"></div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="startCustomSimulation()">Iniciar Simulado</button>
+        <button class="btn" onclick="showView('catalog')">Voltar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: SRS REVISAO INTELIGENTE -->
+  <section id="view-srs" class="view">
+    <div class="card">
+      <h2 style="font-size:18px; margin-bottom:6px;">🧠 Revisão Inteligente (Repetição Espaçada)</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Intervalos adaptativos automáticos: Erro crítico ou &lt; 6 (1 dia) • 6–7,99 (3 dias) • 8–8,99 (7 dias) • 9–10 (14 dias) • Dois excelentes seguidos (30 dias).</p>
+      <div id="srsList"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: CADERNO DE ERROS -->
+  <section id="view-notebook" class="view">
+    <div class="card">
+      <h2 style="font-size:18px; margin-bottom:6px;">📕 Caderno de Erros & Erros Recorrentes</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Itens do PEP perdidos com frequência e atalho para repetir individualmente apenas a tarefa em que você errou.</p>
+      <div id="notebookList"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: STATION ROOM -->
+  <section id="view-station" class="view">
+    <div class="station-header">
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+          <button class="btn btn-sm" onclick="leaveStation()">← Voltar</button>
+          <span id="stSpecialtyPill" class="pill">Área</span>
+          <span id="stModePill" class="pill pill-gray">Modo</span>
+          <span id="voiceStatusPill" class="pill pill-gray">Voz: Pronta</span>
+        </div>
+        <h2 id="stTitle" style="font-size:17px;">Estação #0000</h2>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <select id="micDeviceSelect" class="btn btn-sm" onchange="MicController.selectDevice(this.value)" title="Selecionar microfone">
+          <option value="">Mic: Automático</option>
+        </select>
+        <select id="voiceSelector" class="btn btn-sm" onchange="saveVoicePreference()" title="Voz do Paciente">
+          <option value="EDGE_NEURAL">Voz: Edge Neural (Gratuita • Auto)</option>
+          <option value="AUTO">Voz: Gemini Auto (por gênero)</option>
+          <option value="Aoede">Aoede (Fem. Natural)</option>
+          <option value="Kore">Kore (Fem. Firme)</option>
+          <option value="Leda">Leda (Fem. Suave)</option>
+          <option value="Zephyr">Zephyr (Fem. Jovem)</option>
+          <option value="Orus">Orus (Masc. Natural)</option>
+          <option value="Puck">Puck (Masc. Expressivo)</option>
+          <option value="Charon">Charon (Masc. Grave)</option>
+          <option value="Fenrir">Fenrir (Masc. Intenso)</option>
+        </select>
+        <button class="btn btn-sm" onclick="testSelectedNeuralVoice()">🔊 Testar voz</button>
+        <button id="gpsToggleBtn" class="btn btn-sm" onclick="toggleGpsFallback()">GPS: OFF</button>
+        <div class="timer-badge" onclick="toggleTimerPause()" style="cursor:pointer;" title="Clique para pausar/retomar">
+          <span>⏱</span><span id="timerDisplay">10:00</span>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="finishStation()">📋 Encerrar (PEP)</button>
+      </div>
+    </div>
+
+    <!-- Folha do Candidato -->
+    <div class="candidate-sheet">
+      <div class="candidate-sheet-top">
+        <h4>📋 Cartão do Candidato — Folha de Instruções</h4>
+        <span id="stSettingBadge" class="pill pill-warn">Cenário • 10 min</span>
+      </div>
+      <p id="stScenarioText" style="font-size:13.5px; line-height:1.5; margin-bottom:8px;"></p>
+      <div class="tasks-box">
+        <strong style="font-size:12px; display:block; margin-bottom:4px;">TAREFAS DA ESTAÇÃO (10 MINUTOS):</strong>
+        <ol id="stTasksList"></ol>
+      </div>
+      <div class="alert-note">Atenção: verbalize sua intenção antes de examinar, não toque o paciente simulado e solicite exames/impressos com clareza.</div>
+    </div>
+
+    <!-- Barra de Exames e Impressos Liberados -->
+    <div id="releasedExamsBar" class="released-exams-bar">
+      <strong style="font-size:12px; color:#0369a1; text-transform:uppercase;">📑 Exames e Impressos Liberados (clique para reabrir):</strong>
+      <div id="releasedExamsList" class="released-exams-list"></div>
+    </div>
+
+    <!-- Painel Modo Treino (Aprender) -->
+    <div id="learnPanel" class="card" style="display:none; background:#f0fdf4; border-color:#86efac;"></div>
+
+    <!-- Simulado Queue Indicator -->
+    <div id="simProgressBar" style="display:none; margin-bottom:10px;" class="pill"></div>
+
+    <!-- Chat Box -->
+    <div class="chat-box">
+      <div id="chatMessages" class="chat-messages"></div>
+
+      <div id="trainingBar" class="training-bar">
+        <span id="trainingGuideText"><strong>MODO TREINO:</strong> Apresente-se → dados pessoais → motivo e ALICIDAE → antecedentes/hábitos → exame físico e exames → diagnóstico, conduta e sinais de alarme.</span>
+        <div id="hintButtons" style="display:flex; gap:6px;">
+          <button class="btn btn-sm" onclick="showHint(1)">Dica 1</button>
+          <button class="btn btn-sm" onclick="showHint(2)">Dica 2</button>
+          <button class="btn btn-sm" onclick="showHint(3)">Dica 3</button>
+        </div>
+      </div>
+
+      <div class="mic-status-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <span id="micStatus">⚪ Desativado — Microfone pronto (pt-BR)</span>
+          <span class="audio-meter-wrap" title="Nível real de entrada de áudio">
+            <span style="font-size:11px;">Áudio:</span>
+            <span class="audio-meter-track"><span id="audioMeterFill" class="audio-meter-fill"></span></span>
+            <span id="audioMeterPct" style="font-size:11px; font-variant-numeric:tabular-nums;">0%</span>
+          </span>
+        </div>
+        <span id="targetedRetryBadge" class="pill pill-warn" style="display:none;"></span>
+      </div>
+
+      <div class="chat-input-area">
+        <button id="micBtn" class="mic-btn mic-idle" onclick="MicController.toggle()" title="Falar pelo microfone (interrompe a voz do paciente)">🎤</button>
+        <button class="btn" onclick="clearChatInput()" title="Limpar texto" style="height:44px; width:44px; justify-content:center;">✕</button>
+        <textarea id="chatInput" placeholder="Apresente-se, colha anamnese ou solicite exames..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendCandidateMessage();}"></textarea>
+        <button id="sendBtn" class="btn btn-primary" onclick="sendCandidateMessage()" style="height:44px; padding:0 16px;">Enviar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: DEBRIEFING PEP -->
+  <section id="view-debrief" class="view">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <div>
+          <h2 id="debriefTitle" style="font-size:19px;">Devolutiva PEP</h2>
+          <p id="debriefSubtitle" style="font-size:13px; color:var(--muted);"></p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="nextSimStationBtn" class="btn btn-primary" style="display:none;" onclick="goToNextSimStation()">Próxima Estação do Simulado →</button>
+          <button class="btn" onclick="showView('catalog')">Voltar ao Catálogo</button>
+        </div>
+      </div>
+      <div id="debriefBody"></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: TESTAR MICROFONE (PRÉ-ESTAÇÃO) -->
+<div id="modal-mic-test" class="modal-backdrop" onclick="if(event.target===this) closeMicTestModal()">
+  <div class="modal">
+    <h3>🎙️ Teste de Microfone (Sem consumir o tempo da prova)</h3>
+    <p>Leia em voz alta a frase abaixo. A transcrição aparecerá na caixa de digitação abaixo e também será enviada para o campo da estação se desejar.</p>
+    <div class="card" style="background:#f8fafc; padding:12px; margin-bottom:12px; font-size:13.5px; line-height:1.5;">
+      Bom dia, meu nome é Rafael, sou o médico responsável pelo seu atendimento. Gostaria de saber quando começaram os sintomas, se possui alguma comorbidade e se apresenta alergia a algum medicamento.
+    </div>
+    <div class="form-group">
+      <label>Dispositivo de entrada</label>
+      <select id="micTestDeviceSelect" onchange="MicController.selectDevice(this.value)">
+        <option value="">Mic: Automático</option>
+      </select>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
+      <button id="micTestToggleBtn" class="btn btn-primary btn-sm" onclick="toggleTestMic()">Iniciar teste de fala</button>
+      <span class="audio-meter-wrap">
+        <span style="font-size:11px;">Áudio:</span>
+        <span class="audio-meter-track"><span id="testAudioMeterFill" class="audio-meter-fill"></span></span>
+        <span id="testAudioMeterPct" style="font-size:11px;">0%</span>
+      </span>
+    </div>
+    <div class="form-group">
+      <label>Transcrição de teste</label>
+      <textarea id="micTestOutput" style="width:100%; min-height:90px; padding:10px; border:1px solid var(--border); border-radius:8px; font-size:13.5px;" placeholder="A transcrição aparecerá aqui..."></textarea>
+    </div>
+    <div id="micTestDiag" style="font-size:12px; color:var(--muted); margin-bottom:12px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+      <button class="btn" onclick="copyTestTranscriptToStation()">Copiar para Caixa da Estação</button>
+      <button class="btn btn-primary" onclick="closeMicTestModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ESTAÇÃO CEGA -->
+<div id="modal-blind" class="modal-backdrop">
+  <div class="modal">
+    <h3>🎲 Estação Cega Aleatória</h3>
+    <p>Escolha os filtros para sortear uma estação sem revelar o diagnóstico ou o título antes do encerramento.</p>
+    <div class="form-group">
+      <label>Filtro de histórico</label>
+      <select id="blindHistoryMode">
+        <option value="unseen">Apenas estações inéditas</option>
+        <option value="seen">Apenas estações realizadas</option>
+        <option value="ALL">Todas as estações</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Especialidade</label>
+      <select id="blindSpecialty">
+        <option value="ALL">Todas as Especialidades</option>
+        <option value="Clínica Médica">Clínica Médica</option>
+        <option value="Cirurgia">Cirurgia</option>
+        <option value="Pediatria">Pediatria</option>
+        <option value="Ginecologia e Obstetrícia">Ginecologia e Obstetrícia</option>
+        <option value="Medicina de Família e Comunidade">Medicina de Família e Comunidade</option>
+        <option value="Sala Vermelha">Sala Vermelha</option>
+        <option value="Procedimentos">Procedimentos</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Modo de treino</label>
+      <select id="blindTrainingMode">
+        <option value="exam">Testar sem ajuda (condições de prova)</option>
+        <option value="guided">Praticar com ajuda (3 níveis de dicas)</option>
+        <option value="learn">Aprender (aula + demonstração)</option>
+      </select>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn" onclick="closeModal('modal-blind')">Cancelar</button>
+      <button class="btn btn-primary" onclick="startRandomBlindStation()">Sortear Estação</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: IMPRESSO / EXAME LIBERADO -->
+<div id="modal-exam" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-exam')">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 id="examModalTitle" style="margin:0;">Impresso Liberado</h3>
+      <button class="btn btn-sm" onclick="closeModal('modal-exam')">Fechar</button>
+    </div>
+    <div id="examModalBody" style="font-size:13.5px; line-height:1.5; color:var(--text);"></div>
+  </div>
+</div>
+
+<!-- MODAL: API -->
+<div id="modal-api" class="modal-backdrop">
+  <div class="modal">
+    <h3>🔑 Configuração de API / Proxy</h3>
+    <p>No Netlify, o simulador detecta e usa automaticamente o proxy <strong>/api/gemini</strong> (chave protegida no servidor). Só preencha abaixo se estiver abrindo o arquivo localmente (<code>file://</code>) ou quiser sobrescrever a chave.</p>
+    <div class="form-group">
+      <label>Chave Gemini API (opcional no Netlify)</label>
+      <input id="apiKeyInput" type="password" placeholder="AIzaSy..." />
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <button class="btn btn-sm" onclick="clearApiKey()">Usar Proxy do Servidor</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="closeModal('modal-api')">Fechar</button>
+        <button class="btn btn-primary" onclick="saveApiKey()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========================
+   1. CHAVES & ARMAZENAMENTO
+======================== */
+const KEYS = {
+  API: "revalida_api_key_v2",
+  VOICE: "revalida_voice_pref_v2",
+  GPS: "revalida_gps_fallback_v2",
+  MIC_DEVICE: "revalida_mic_device_v1",
+  HISTORY: "revalida_history_v2",
+  SRS: "revalida_srs_v2",
+  SIM: "revalida_custom_sim_v2",
+  ERRORS: "revalida_error_notebook_v2"
+};
+
+function readJSON(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; }
+}
+function writeJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+/* ========================
+   2. CATÁLOGO DAS 144 ESTAÇÕES
+======================== */
+const OFFICIAL_10 = [
+  { id: 1001, area: "Clínica Médica", title: "Pré-diabetes e Síndrome Metabólica (INEP 2025/2 E1)", setting: "UBS", gender: "F", scenario: "UBS. Paciente refere exames de rotina alterados e ganho de peso recente. Realize anamnese direcionada, exame físico e oriente diagnóstico, metas e acompanhamento.", tasks: ["Cumprimentar, identificar-se e colher dados demográficos e motivo da consulta.", "Investigar sintomas de hiperglicemia, antecedentes metabólicos, família, hábitos e medicamentos.", "Solicitar exame físico e reconhecer fatores de risco individuais.", "Comunicar hipótese de pré-diabetes, metas de peso/dieta/exercício e retorno laboratorial."] },
+  { id: 1002, area: "Cirurgia", title: "Colecistite Aguda Calculosa (INEP 2025/2 E2)", setting: "Pronto-Socorro", gender: "F", scenario: "Pronto-Socorro. Dor em hipocôndrio direito há 18 horas associada a náuseas e vômitos após refeição gordurosa.", tasks: ["Cumprimentar e caracterizar a dor (ALICIDAE) e sintomas associados.", "Solicitar exame físico direcionado e interpretar alterações (Murphy, febre, taquicardia, desidratação).", "Selecionar exames laboratoriais e ultrassom abdominal e interpretá-los.", "Comunicar diagnóstico, cuidados clínicos iniciais e indicação de colecistectomia."] },
+  { id: 1003, area: "Pediatria", title: "Crise Febril Simples (INEP 2025/2 E3)", setting: "Pronto-Socorro Pediátrico", gender: "F", scenario: "Pronto-Socorro. Mãe traz lactente após episódio de tremor em casa durante quadro de febre.", tasks: ["Acolher a mãe e caracterizar detalhadamente o episódio e a recuperação.", "Investigar histórico pessoal, vacinal e convulsões na família.", "Solicitar avaliação física completa e justificar investigação se necessária.", "Explicar crise febril + doença associada, risco de recorrência, conduta imediata e sinais de alarme."] },
+  { id: 1004, area: "Ginecologia e Obstetrícia", title: "Cistite na Gestação (INEP 2025/2 E4)", setting: "UBS / Pré-natal", gender: "F", scenario: "UBS. Gestante procura atendimento por ardência ao urinar e aumento da frequência urinária há 2 dias.", tasks: ["Acolher e investigar sintomas urinários, ITU prévia, alergias, hidratação e hábito miccional.", "Solicitar exame físico obstétrico/direcionado.", "Comunicar diagnóstico de cistite na gestação e prescrever esquema antibiótico seguro por escrito.", "Orientar prevenção, complicações, sinais de alarme e controle urinário no pré-natal."] },
+  { id: 1005, area: "Medicina de Família e Comunidade", title: "Hipertensão Arterial Fora da Meta (INEP 2025/2 E5)", setting: "UBS", gender: "M", scenario: "UBS. Paciente retorna com medidas pressóricas elevadas em casa e dúvida se está em crise hipertensiva.", tasks: ["Apresentar-se com postura empática e investigar sintomas de crise hipertensiva.", "Avaliar rotina, sal, alimentação, sedentarismo, sono, estresse, tabaco/álcool e risco cardiovascular.", "Explicar ausência de crise, comunicar pressão fora da meta e ajustar esquema anti-hipertensivo.", "Orientar mudanças de hábitos, aferições domiciliares e retorno."] },
+  { id: 1006, area: "Clínica Médica", title: "Hepatites Virais (INEP 2025/2 E6)", setting: "UBS", gender: "M", scenario: "UBS. Paciente traz sorologias de hepatites realizadas por rastreamento e apresenta dúvidas sobre o resultado.", tasks: ["Acolher e investigar manifestações clínicas, exposições de risco, história pessoal e familiar.", "Interpretar sorologias, solicitar RNA do vírus C e explicar ausência de hepatite C ativa.", "Reconhecer imunidade à hepatite A e orientar vacinação contra hepatite B.", "Produzir encaminhamento justificado e orientar prevenção de novas exposições."] },
+  { id: 1007, area: "Cirurgia", title: "Hérnia Inguinal Complicada / Obstrução (INEP 2025/2 E7)", setting: "Pronto-Socorro", gender: "M", scenario: "Pronto-Socorro. Paciente com dor abdominal em cólica, vômitos e parada de eliminação de gases e fezes.", tasks: ["Caracterizar dor, sintomas obstrutivos e história prévia de hérnia/cirurgias.", "Solicitar exame físico com atenção à região inguinal e exames laboratoriais/radiografia.", "Interpretar radiografia abdominal e formular hipótese de hérnia complicada + obstrução intestinal.", "Instituir suporte inicial, sonda nasogástrica e indicar tratamento cirúrgico de urgência."] },
+  { id: 1008, area: "Pediatria", title: "Evento Supostamente Atribuível à Vacinação (INEP 2025/2 E8)", setting: "UBS", gender: "F", scenario: "UBS. Mãe traz bebê assustada após episódio de palidez e moleza ocorrido horas depois da vacinação.", tasks: ["Acolher a família e caracterizar cronologia e características do episódio.", "Colher histórico gestacional, neonatal, familiar e solicitar a caderneta de vacinação.", "Reconhecer episódio hipotônico-hiporresponsivo e sua relação vacinal.", "Orientar próximas vacinas e indicar notificação no sistema oficial (e-SUS Notifica)."] },
+  { id: 1009, area: "Ginecologia e Obstetrícia", title: "Amenorreia Secundária (INEP 2025/2 E9)", setting: "Ambulatório de Ginecologia", gender: "F", scenario: "Ambulatório. Paciente refere ausência de menstruação há alguns meses e deseja investigar a causa.", tasks: ["Investigar DUM, padrão dos ciclos, antecedentes reprodutivos, familiares, contracepção e desejo gestacional.", "Solicitar exame físico dirigido (antropometria, PA, cintura, sinais androgênicos, mamas e pélvico).", "Selecionar exames complementares pertinentes.", "Comunicar hipótese diagnóstica mais compatível e plano inicial."] },
+  { id: 1010, area: "Medicina de Família e Comunidade", title: "Pedido de Medicamento para Emagrecer (INEP 2025/2 E10)", setting: "UBS", gender: "F", scenario: "UBS. Paciente solicita prescrição de medicação injetável para emagrecer após ver resultados de familiares nas redes sociais.", tasks: ["Acolher com escuta ativa e investigar condições clínicas/psicológicas, dieta, exercício e uso de substâncias.", "Explorar motivo da busca, exposição a telas e comparação com ideais estéticos.", "Explicar normalidade dos achados físicos/laboratoriais e justificar decisão de não medicar neste caso.", "Orientar hábitos saudáveis, saúde mental/mídias e cuidado compartilhado multiprofissional."] }
+];
+
+const EXTRA_THEMES = {
+  "Clínica Médica": [
+    "Insuficiência Cardíaca Descompensada","Cetoacidose Diabética","Asma Agudizada","DPOC Exacerbada","Pneumonia Adquirida na Comunidade",
+    "Tuberculose Pulmonar","Tromboembolismo Pulmonar","Infarto Agudo do Miocárdio sem Supra","Fibrilação Atrial de Alta Resposta","AVC Isquêmico Agudo",
+    "Meningite Bacteriana","Dengue Grupo C","Leptospirose","HIV / Sífilis — Diagnóstico Inicial","Hipotireoidismo Primário",
+    "Hipertireoidismo / Graves","Anemia Ferropriva","Insuficiência Renal Aguda","Nefrolitíase","Cirrose Hepática com Ascite",
+    "Gastrite por H. pylori e DRGE","Pancreatite Aguda Leve","Pielonefrite Aguda","Artrite Reumatoide","Gota Aguda",
+    "Lúpus Eritematoso Sistêmico","Endocardite Infecciosa","Sepse de Foco Urinário","Crise Hipertensiva (Emergência)","Anemia Megaloblástica"
+  ],
+  "Cirurgia": [
+    "Apendicite Aguda","Oclusão Arterial Aguda","Abdome Agudo Perfurativo","Pancreatite Biliar Grave","Diverticulite Aguda",
+    "Trombose Venosa Profunda","Úlcera Péptica Perfurada","Trauma Torácico (Pneumotórax Hipertensivo)","Tamponamento Cardíaco","Queimadura Grave (ATLS 11)",
+    "Trauma Abdominal Fechado","Fratura Exposta","Isquemia Mesentérica Aguda","Hemorragia Digestiva Alta","Hemorragia Digestiva Baixa",
+    "Nódulo Tireoidiano","Câncer Colorretal (Rastreamento e Alerta)","Retenção Urinária Aguda","Torção Testicular","Abscesso Anorretal",
+    "Hérnia Umbilical Encarcerada","Ferimento por Arma Branca no Pescoço","Politrauma — XABCDE (ATLS 11)","TCE Grave","Pós-operatório com Infecção de Sítio Cirúrgico"
+  ],
+  "Pediatria": [
+    "Bronquiolite Viral Aguda","Asma na Infância (Crise)","Desidratação Grave (Plano C)","Pneumonia Pediátrica","Otite Média Aguda",
+    "Amigdalite Estreptocócica","Crupe Viral (Laringite)","Coqueluche","Icterícia Neonatal","Sepse Neonatal Precoce",
+    "Infecção Urinária Pediátrica","Síndrome Nefrótica","Glomerulonefrite Pós-Estreptocócica","Doença de Kawasaki","Púrpura de Henoch-Schönlein",
+    "Anemia Carencial Infantil","Baixa Estatura e Curvas OMS","Obesidade Infantil","Alergia à Proteína do Leite de Vaca","Desnutrição Grave",
+    "Meningite Pediátrica","Diarreia Aguda (Plano B)","Intoxicação Exógena na Infância","Maus-tratos / Violência Infantil","Reanimação Neonatal"
+  ],
+  "Ginecologia e Obstetrícia": [
+    "Pré-Natal de Baixo Risco (1ª Consulta)","Pré-eclâmpsia com Sinais de Gravidade","Eclâmpsia","Diabetes Gestacional","Placenta Prévia",
+    "Descolamento Prematuro de Placenta","Gravidez Ectópica","Abortamento Incompleto","Trabalho de Parto Prematuro","Rotura Prematura de Membranas",
+    "Hemorragia Pós-Parto","Corrimento Vaginal (Candidíase/Vaginose/Tricomoníase)","Doença Inflamatória Pélvica","Sífilis na Gestação","Rastreamento de Câncer de Colo (DNA HPV)",
+    "Violência Sexual (Profilaxia e Acolhimento)","Contracepção de Emergência","Miomatose Uterina","Endometriose","Síndrome dos Ovários Policísticos",
+    "Climatério e Menopausa","Mastite Puerperal","Nódulo de Mama","Infertilidade Conjugal","Infecção por Mpox na Gestação"
+  ],
+  "Medicina de Família e Comunidade": [
+    "Transtorno Depressivo Maior e Risco de Suicídio","Transtorno de Ansiedade Generalizada","Insônia Crônica","Cessação do Tabagismo","Transtorno por Uso de Álcool",
+    "Cefaleia Tensional vs Enxaqueca","Lombalgia Aguda na APS","Osteoartrite de Joelho","Rastreamento Oncológico do Adulto","Consulta de Puericultura",
+    "Saúde do Idoso (Polifarmácia e Quedas)","Demência Inicial (Alzheimer)","Cuidados Paliativos na APS","Violência Doméstica","Planejamento Familiar",
+    "Hanseníase na APS","Tuberculose (Tratamento Diretamente Observado)","Pé Diabético na APS","Asma de Difícil Controle na UBS"
+  ],
+  "Sala Vermelha": [
+    "PCR em Adulto (FV/TV sem pulso)","Taquicardia Supraventricular Instável","Anafilaxia Grave","Choque Séptico","Estado de Mal Epiléptico"
+  ],
+  "Procedimentos": [
+    "Acesso Venoso Periférico e Punção","Intubação Orotraqueal","Sutura Simples de Laceração","Sondagem Vesical de Demora","Drenagem de Tórax"
+  ]
+};
+
+const STATIONS = [...OFFICIAL_10];
+let nextId = 1;
+Object.entries(EXTRA_THEMES).forEach(([area, themes]) => {
+  themes.forEach((title, idx) => {
+    const gender = idx % 2 === 0 ? "F" : "M";
+    STATIONS.push({
+      id: nextId++,
+      area,
+      title,
+      setting: area === "Sala Vermelha" ? "Sala Vermelha / Emergência" : area === "Procedimentos" ? "Sala de Procedimentos" : area === "Medicina de Família e Comunidade" ? "UBS" : "Ambulatório / Pronto-Socorro",
+      gender,
+      scenario: `${area === "Medicina de Família e Comunidade" ? "UBS" : "Pronto-Socorro"}. Paciente apresenta queixa compatível com avaliação prática de ${area}. Realize anamnese direcionada, exame físico, solicitação de exames e plano terapêutico completo.`,
+      tasks: [
+        "Cumprimentar, identificar-se e colher dados demográficos e motivo da consulta.",
+        "Caracterizar o quadro (início, evolução, características, fatores de melhora/piora, sintomas associados, antecedentes e hábitos).",
+        "Solicitar exame físico direcionado e exames complementares relevantes.",
+        "Comunicar diagnóstico principal e diferenciais, conduta terapêutica, destino, retorno e sinais de alarme."
+      ]
+    });
+  });
+});
+
+/* ========================
+   2.1. MOTOR INDEPENDENTE DE EXAMES E IMPRESSOS
+======================== */
+const STATION_EXAMS = {};
+
+const EXAM_CATALOG = [
+  { key: "hemograma", label: "Hemograma", patterns: [/\bhemograma(\s+completo)?\b/i, /\bhmc\b/i] },
+  { key: "pcr", label: "PCR", patterns: [/\bpcr\b/i, /\bproteina\s*c\s*reativa\b/i] },
+  { key: "ureia", label: "Ureia", patterns: [/\bureia\b/i] },
+  { key: "creatinina", label: "Creatinina", patterns: [/\bcreatinin[ao]\b/i] },
+  { key: "sodio", label: "Sódio", patterns: [/\bs[oó]dio\b/i, /\bna\+?\b/i] },
+  { key: "potassio", label: "Potássio", patterns: [/\bpot[aá]ssio\b/i, /\bk\+?\b/i] },
+  { key: "rx_torax", label: "Radiografia de tórax", patterns: [/\b(radiografia|raio[\s-]?x|rx)\s*(de\s*)?t[oó]rax\b/i] },
+  { key: "rx_abdome", label: "Radiografia de abdome", patterns: [/\b(radiografia|raio[\s-]?x|rx)\s*(de\s*)?abdom[ei]n?\b/i] },
+  { key: "ecg", label: "Eletrocardiograma (ECG)", patterns: [/\becg\b/i, /\beletrocardiograma\b/i, /\beletro\b/i] },
+  { key: "usg_abdome", label: "Ultrassonografia abdominal", patterns: [/\b(usg|ultra\s*som|ultrassonografia)\s*(de\s*|do\s*)?abdom(inal|e)\b/i] },
+  { key: "tc_cranio", label: "TC de crânio", patterns: [/\b(tc|tomografia)\s*(de\s*)?(cr[aâ]nio|cabe[cç]a)\b/i] },
+  { key: "exame_fisico", label: "Exame físico", patterns: [/\b(examinar|exame\s*f[ií]sico|sinais\s*vitais|aferir\s*press[aã]o|ausculta|palpa[cç][aã]o)\b/i] },
+  { key: "caderneta", label: "Caderneta infantil / vacinação", patterns: [/\bcaderneta(\s*(da\s*crian[cç]a|infantil|de\s*vacina[cç][aã]o))?\b/i, /\bcart[aã]o\s*de\s*vacina\b/i] },
+  { key: "exames_paciente", label: "Exames trazidos pela paciente", patterns: [/\b(trouxe|trouxeram)\s*(seus\s*|os\s*)?exames\b/i, /\bexames\s*(anteriores|de\s*rotina|pr[eé]vios)\b/i] },
+  { key: "sorologias", label: "Sorologias / Hepatites", patterns: [/\bsorologias?\b/i, /\brna\s*(do\s*)?v[ií]rus\s*c\b/i] },
+  { key: "urina", label: "Urina tipo 1 / Urocultura", patterns: [/\beas\b/i, /\burina\s*(1|i|tipo\s*1)\b/i, /\burocultura\b/i] }
+];
+
+const NEGATION_OR_CONDITIONAL_RE = /\b(n[aã]o\s+(quero|pe[cç]o|solicito|precisa|vou\s+pedir)|se\s+piorar|caso\s+pior|talvez\s+pe[cç]a|mais\s+tarde\s+pe[cç]o)\b/i;
+
+function normalizeText(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+const ExamReleaseEngine = {
+  detectRequests(rawText) {
+    const clauses = String(rawText || "").split(/[.;!?]+/);
+    const found = new Map();
+    for (const clause of clauses) {
+      const norm = normalizeText(clause);
+      if (!norm.trim() || NEGATION_OR_CONDITIONAL_RE.test(norm)) continue;
+      for (const exam of EXAM_CATALOG) {
+        if (exam.patterns.some(re => re.test(norm))) {
+          found.set(exam.key, exam);
+        }
+      }
+    }
+    return [...found.values()];
+  },
+
+  releaseForStation(stationId, rawText) {
+    const requests = this.detectRequests(rawText);
+    if (!requests.length) return [];
+    const registered = STATION_EXAMS[stationId] || {};
+    const newlyReleased = [];
+
+    for (const req of requests) {
+      if (releasedExams.has(req.key)) continue;
+      const official = registered[req.key];
+      const record = {
+        key: req.key,
+        label: official?.label || req.label,
+        hasOfficialData: Boolean(official?.content || official?.imageUrl),
+        content: official?.content || `Solicitação de "${req.label}" registrada no checklist. Atenção (auditoria pendente): o resultado/impresso estruturado desta estação ainda não foi cadastrado no banco local.`,
+        imageUrl: official?.imageUrl || "",
+        releasedAt: new Date().toLocaleTimeString("pt-BR")
+      };
+      releasedExams.set(req.key, record);
+      newlyReleased.push(record);
+    }
+
+    if (newlyReleased.length) renderReleasedExamsBar();
+    return newlyReleased;
+  }
+};
+
+function renderReleasedExamsBar() {
+  const bar = document.getElementById("releasedExamsBar");
+  const list = document.getElementById("releasedExamsList");
+  if (!bar || !list) return;
+  if (!releasedExams.size) {
+    bar.classList.remove("has-items");
+    list.innerHTML = "";
+    return;
+  }
+  bar.classList.add("has-items");
+  list.innerHTML = [...releasedExams.values()].map(item => `
+    <button class="btn btn-sm" onclick="openExamModal('${item.key}')">
+      ${item.hasOfficialData ? "📄" : "⚠️"} ${item.label}
+    </button>
+  `).join("");
+}
+
+function openExamModal(key) {
+  const item = releasedExams.get(key);
+  if (!item) return;
+  document.getElementById("examModalTitle").textContent = item.label;
+  let html = `<div style="white-space:pre-wrap;">${item.content}</div>`;
+  if (item.imageUrl) {
+    html += `<img src="${item.imageUrl}" alt="${item.label}" class="exam-img-zoom" onclick="this.classList.toggle('zoomed')" title="Clique para ampliar/reduzir" />`;
+  }
+  html += `<p style="font-size:11px; color:var(--muted); margin-top:10px;">Liberado às ${item.releasedAt} • Clique na imagem (quando disponível) para ampliar.</p>`;
+  document.getElementById("examModalBody").innerHTML = html;
+  document.getElementById("modal-exam").classList.add("open");
+}
+
+/* ========================
+   3. ESTADO GLOBAL & PROXY
+======================== */
+let currentStation = null;
+let currentMode = "guided";
+let isBlind = false;
+let targetedRetryItem = null;
+let chatHistory = [];
+let releasedExams = new Map();
+let isSending = false;
+let isSpeakingOutput = false;
+let activeAudioEl = null;
+let lastFailedMessage = "";
+let timerSeconds = 600;
+let timerInterval = null;
+let timerPaused = false;
+let ttsCooldownUntil = 0;
+let allowGpsFallback = localStorage.getItem(KEYS.GPS) === "1";
+
+function getEffectiveApiKey() {
+  return (localStorage.getItem(KEYS.API) || "").trim();
+}
+function isHostedProxy() {
+  return window.location.protocol.startsWith("http") && !window.location.hostname.includes("localhost") && !getEffectiveApiKey();
+}
+async function fetchGeminiUnified(modelName, payload) {
+  if (isHostedProxy()) {
+    return fetch("/api/gemini", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: modelName, payload })
+    });
+  }
+  const key = getEffectiveApiKey();
+  if (!key) throw new Error("SEM_CHAVE");
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(key)}`;
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+}
+
+/* ========================
+   4. NAVEGAÇÃO & MODAIS
+======================== */
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  const el = document.getElementById(`view-${name}`);
+  if (el) el.classList.add("active");
+  if (name === "catalog") { updateDashboardStats(); renderCatalog(); checkResumeSimBanner(); }
+  if (name === "srs") renderSRSView();
+  if (name === "notebook") renderNotebookView();
+  if (name === "simulado") toggleManualSimList();
+}
+function openApiModal() {
+  document.getElementById("apiKeyInput").value = getEffectiveApiKey();
+  document.getElementById("modal-api").classList.add("open");
+}
+function openBlindModal() { document.getElementById("modal-blind").classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+let testMicTarget = "modal";
+async function openMicTestModal() {
+  testMicTarget = "modal";
+  document.getElementById("micTestOutput").value = document.getElementById("chatInput")?.value || "";
+  document.getElementById("modal-mic-test").classList.add("open");
+  await MicController.refreshDevices();
+  updateMicTestDiagnostics();
+}
+function closeMicTestModal() {
+  MicController.stop();
+  testMicTarget = "station";
+  closeModal("modal-mic-test");
+}
+async function toggleTestMic() {
+  testMicTarget = "modal";
+  await MicController.toggle({ targetElementId: "micTestOutput", onDiag: updateMicTestDiagnostics });
+}
+function copyTestTranscriptToStation() {
+  const txt = document.getElementById("micTestOutput").value || "";
+  const stationInput = document.getElementById("chatInput");
+  if (stationInput) {
+    stationInput.value = txt;
+    stationInput.focus();
+  }
+  closeMicTestModal();
+}
+function updateMicTestDiagnostics() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const diag = document.getElementById("micTestDiag");
+  if (!diag) return;
+  if (!SpeechRec) {
+    diag.textContent = "Motivo: Web SpeechRecognition indisponível neste navegador. Alternativa gratuita: use o ditado nativo do Windows/Edge/Android (Win+H ou teclado) e cole na caixa de texto.";
+  } else if (location.protocol !== "https:" && location.hostname !== "localhost" && location.protocol !== "file:") {
+    diag.textContent = "Motivo: o reconhecimento de voz exige HTTPS no Netlify.";
+  } else {
+    diag.textContent = "Diagnóstico: SpeechRecognition disponível (pt-BR). Fale normalmente e observe o medidor de áudio.";
+  }
+}
+
+function saveApiKey() {
+  const val = document.getElementById("apiKeyInput").value.trim();
+  if (val) localStorage.setItem(KEYS.API, val);
+  else localStorage.removeItem(KEYS.API);
+  ttsCooldownUntil = 0;
+  closeModal("modal-api");
+  updateDashboardStats();
+}
+function clearApiKey() {
+  localStorage.removeItem(KEYS.API);
+  document.getElementById("apiKeyInput").value = "";
+  ttsCooldownUntil = 0;
+  updateDashboardStats();
+}
+
+/* ========================
+   5. CATÁLOGO & DASHBOARD
+======================== */
+function getHistory() { return readJSON(KEYS.HISTORY, {}); }
+function getDueReviews(now = Date.now()) {
+  const db = readJSON(KEYS.SRS, {});
+  return Object.values(db).filter(r => (r.nextReviewAt || 0) <= now).sort((a, b) => a.nextReviewAt - b.nextReviewAt);
+}
+
+function updateDashboardStats() {
+  const hist = getHistory();
+  const doneCount = Object.keys(hist).length;
+  const dueCount = getDueReviews().length;
+  document.getElementById("statTotal").textContent = STATIONS.length;
+  document.getElementById("statDone").textContent = doneCount;
+  document.getElementById("statDue").textContent = dueCount;
+  document.getElementById("statApiMode").textContent = getEffectiveApiKey() ? "Chave Manual" : (window.location.protocol.startsWith("http") ? "Proxy Netlify" : "Local (sem chave)");
+  const badge = document.getElementById("dueBadge");
+  if (dueCount > 0) { badge.style.display = "inline-flex"; badge.textContent = dueCount; }
+  else badge.style.display = "none";
+}
+
+function renderCatalog() {
+  const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+  const area = document.getElementById("filterSpecialty").value;
+  const status = document.getElementById("filterStatus").value;
+  const hist = getHistory();
+
+  const filtered = STATIONS.filter(s => {
+    if (area !== "ALL" && s.area !== area) return false;
+    const isDone = Boolean(hist[String(s.id)]);
+    if (status === "unseen" && isDone) return false;
+    if (status === "seen" && !isDone) return false;
+    if (q && !(`${s.id} ${s.title} ${s.area}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const grid = document.getElementById("catalogGrid");
+  grid.innerHTML = filtered.map(s => {
+    const rec = hist[String(s.id)];
+    const pill = rec ? `<span class="pill">Nota: ${Number(rec.lastScore).toFixed(1)}</span>` : `<span class="pill pill-gray">Inédita</span>`;
+    return `
+      <div class="station-card">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+            <span class="pill pill-gray">#${s.id} • ${s.area}</span>
+            ${pill}
+          </div>
+          <h3>${s.title}</h3>
+          <p style="margin-top:4px;">${s.setting} • 10 min</p>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" onclick="startStation(${s.id}, { blind: false, mode: document.getElementById('defaultTrainingMode').value })">Iniciar</button>
+          <button class="btn btn-sm" onclick="startStation(${s.id}, { blind: false, mode: 'learn' })">Aprender</button>
+        </div>
+      </div>`;
+  }).join("") || `<p style="color:var(--muted); font-size:13px;">Nenhuma estação encontrada com esses filtros.</p>`;
+}
+
+/* ========================
+   6. ESTAÇÃO CEGA ALEATÓRIA
+======================== */
+function startRandomBlindStation() {
+  const modeHist = document.getElementById("blindHistoryMode").value;
+  const spec = document.getElementById("blindSpecialty").value;
+  const tMode = document.getElementById("blindTrainingMode").value;
+  const hist = getHistory();
+
+  let pool = STATIONS.filter(s => {
+    if (spec !== "ALL" && s.area !== spec) return false;
+    const done = Boolean(hist[String(s.id)]);
+    if (modeHist === "unseen") return !done;
+    if (modeHist === "seen") return done;
+    return true;
+  });
+  if (!pool.length) pool = STATIONS.filter(s => spec === "ALL" || s.area === spec);
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  closeModal("modal-blind");
+  startStation(chosen.id, { blind: true, mode: tMode });
+}
+
+/* ========================
+   7. SIMULADO PERSONALIZADO (1–10 + SALVAR/RETOMAR)
+======================== */
+function toggleManualSimList() {
+  const mode = document.getElementById("simSelectionMode").value;
+  const cont = document.getElementById("manualSimContainer");
+  if (mode !== "manual") { cont.style.display = "none"; return; }
+  cont.style.display = "block";
+  const spec = document.getElementById("simSpecialty").value;
+  const list = STATIONS.filter(s => spec === "ALL" || s.area === spec);
+  cont.innerHTML = list.map(s => `
+    <label style="display:flex; align-items:center; gap:8px; padding:4px 0; font-size:13px; font-weight:500;">
+      <input type="checkbox" class="sim-manual-check" value="${s.id}" />
+      <span><strong>#${s.id}</strong> (${s.area}) — ${s.title}</span>
+    </label>`).join("");
+}
+
+function startCustomSimulation() {
+  const count = Math.max(1, Math.min(10, Number(document.getElementById("simCount").value) || 5));
+  const selection = document.getElementById("simSelectionMode").value;
+  const mix = document.getElementById("simMixMode").value;
+  const spec = document.getElementById("simSpecialty").value;
+  const hist = getHistory();
+
+  let queue = [];
+  if (selection === "manual") {
+    const checked = [...document.querySelectorAll(".sim-manual-check:checked")].map(el => Number(el.value));
+    if (!checked.length) { alert("Selecione pelo menos 1 estação na lista."); return; }
+    queue = checked.slice(0, count);
+  } else {
+    let base = STATIONS.filter(s => spec === "ALL" || s.area === spec);
+    if (mix === "unseen") base = base.filter(s => !hist[String(s.id)]);
+    if (mix === "seen") base = base.filter(s => Boolean(hist[String(s.id)]));
+    if (!base.length) base = STATIONS.filter(s => spec === "ALL" || s.area === spec);
+    queue = [...base].sort(() => Math.random() - 0.5).slice(0, count).map(s => s.id);
+  }
+
+  const simState = { id: "sim_" + Date.now(), stationIds: queue, currentIndex: 0, results: {}, status: "in_progress" };
+  writeJSON(KEYS.SIM, simState);
+  startStation(queue[0], { blind: true, mode: "exam" });
+}
+
+function checkResumeSimBanner() {
+  const sim = readJSON(KEYS.SIM, null);
+  const banner = document.getElementById("resumeSimBanner");
+  if (sim && sim.status === "in_progress") {
+    banner.style.display = "flex";
+    document.getElementById("resumeSimText").textContent = `Estação ${sim.currentIndex + 1} de ${sim.stationIds.length} salva.`;
+  } else {
+    banner.style.display = "none";
+  }
+}
+function resumeSavedSimulation() {
+  const sim = readJSON(KEYS.SIM, null);
+  if (!sim) return;
+  const id = sim.stationIds[sim.currentIndex] || sim.stationIds[0];
+  startStation(id, { blind: true, mode: "exam" });
+}
+function discardSavedSimulation() {
+  localStorage.removeItem(KEYS.SIM);
+  checkResumeSimBanner();
+}
+function goToNextSimStation() {
+  const sim = readJSON(KEYS.SIM, null);
+  if (!sim || sim.status !== "in_progress") { showView("catalog"); return; }
+  const nextId = sim.stationIds[sim.currentIndex];
+  startStation(nextId, { blind: true, mode: "exam" });
+}
+
+/* ========================
+   8. REVISÃO INTELIGENTE (SRS) & CADERNO DE ERROS
+======================== */
+function computeNextReviewDays(score, criticalError, prev) {
+  const isExcellent = score >= 9 && !criticalError;
+  let days = 1;
+  if (criticalError || score < 6) days = 1;
+  else if (score < 8) days = 3;
+  else if (score < 9) days = 7;
+  else if (isExcellent && prev?.lastWasExcellent) days = 30;
+  else days = 14;
+  return { days, isExcellent };
+}
+
+function recordSRSAndErrors(station, score, criticalError, failedItems) {
+  const db = readJSON(KEYS.SRS, {});
+  const key = String(station.id);
+  const prev = db[key] || { recurringErrors: {} };
+  const { days, isExcellent } = computeNextReviewDays(score, criticalError, prev);
+  const recurring = { ...(prev.recurringErrors || {}) };
+  failedItems.forEach(item => { recurring[item] = (recurring[item] || 0) + 1; });
+
+  db[key] = {
+    stationId: station.id,
+    title: station.title,
+    area: station.area,
+    lastScore: score,
+    lastCriticalError: criticalError,
+    lastWasExcellent: isExcellent,
+    intervalDays: days,
+    nextReviewAt: Date.now() + days * 86400000,
+    recurringErrors: recurring
+  };
+  writeJSON(KEYS.SRS, db);
+
+  const hist = getHistory();
+  hist[key] = { attempts: (hist[key]?.attempts || 0) + 1, lastScore: score, updatedAt: new Date().toISOString() };
+  writeJSON(KEYS.HISTORY, hist);
+
+  const nb = readJSON(KEYS.ERRORS, []);
+  failedItems.forEach(item => {
+    nb.unshift({ stationId: station.id, title: station.title, area: station.area, item, date: new Date().toLocaleDateString("pt-BR") });
+  });
+  writeJSON(KEYS.ERRORS, nb.slice(0, 100));
+  return days;
+}
+
+function renderSRSView() {
+  const db = readJSON(KEYS.SRS, {});
+  const entries = Object.values(db).sort((a, b) => a.nextReviewAt - b.nextReviewAt);
+  const el = document.getElementById("srsList");
+  if (!entries.length) { el.innerHTML = `<p style="color:var(--muted); font-size:13px;">Nenhuma revisão agendada ainda. Conclua uma estação para iniciar o agendamento inteligente.</p>`; return; }
+  el.innerHTML = `<table><thead><tr><th>Estação</th><th>Última Nota</th><th>Intervalo</th><th>Próxima Revisão</th><th>Ação</th></tr></thead><tbody>` +
+    entries.map(r => {
+      const due = r.nextReviewAt <= Date.now();
+      return `<tr>
+        <td><strong>#${r.stationId}</strong> • ${r.title}<br><span style="font-size:11px; color:var(--muted);">${r.area}</span></td>
+        <td>${Number(r.lastScore).toFixed(1)} ${r.lastCriticalError ? '<span class="pill pill-red">Erro Crítico</span>' : ''}</td>
+        <td>${r.intervalDays}d</td>
+        <td>${due ? '<span class="pill pill-red">Revisar hoje</span>' : new Date(r.nextReviewAt).toLocaleDateString("pt-BR")}</td>
+        <td><button class="btn btn-primary btn-sm" onclick="startStation(${r.stationId}, { blind: false, mode: 'guided' })">Revisar</button></td>
+      </tr>`;
+    }).join("") + `</tbody></table>`;
+}
+
+function renderNotebookView() {
+  const nb = readJSON(KEYS.ERRORS, []);
+  const el = document.getElementById("notebookList");
+  if (!nb.length) { el.innerHTML = `<p style="color:var(--muted); font-size:13px;">Seu caderno de erros está vazio.</p>`; return; }
+  el.innerHTML = `<table><thead><tr><th>Data</th><th>Estação</th><th>Item Perdido</th><th>Treino Pontual</th></tr></thead><tbody>` +
+    nb.map(e => `<tr>
+      <td>${e.date}</td>
+      <td><strong>#${e.stationId}</strong> • ${e.title}</td>
+      <td>${e.item}</td>
+      <td><button class="btn btn-sm" onclick="startStation(${e.stationId}, { blind: false, mode: 'guided', retryItem: ${JSON.stringify(e.item).replace(/"/g, '&quot;')} })">Treinar só este ponto</button></td>
+    </tr>`).join("") + `</tbody></table>`;
+}
+
+/* ========================
+   9. SALA DA ESTAÇÃO & MODOS DE TREINO
+======================== */
+function startStation(stationId, opts = {}) {
+  const station = STATIONS.find(s => Number(s.id) === Number(stationId));
+  if (!station) return;
+  currentStation = station;
+  isBlind = Boolean(opts.blind);
+  currentMode = opts.mode || "guided";
+  targetedRetryItem = opts.retryItem || null;
+  chatHistory = [];
+  releasedExams = new Map();
+  isSending = false;
+  lastFailedMessage = "";
+  timerSeconds = 600;
+  timerPaused = false;
+  renderReleasedExamsBar();
+
+  document.getElementById("stSpecialtyPill").textContent = station.area;
+  document.getElementById("stModePill").textContent = currentMode === "learn" ? "Aprender" : currentMode === "guided" ? "Praticar com ajuda" : "Testar sem ajuda";
+  document.getElementById("stTitle").textContent = isBlind ? `Estação #${station.id} • Diagnóstico Oculto` : `Estação #${station.id} • ${station.title}`;
+  document.getElementById("stSettingBadge").textContent = `${station.setting} • ${station.area} • 10 min`;
+  document.getElementById("stScenarioText").textContent = station.scenario;
+  document.getElementById("stTasksList").innerHTML = station.tasks.map(t => `<li>${t}</li>`).join("");
+
+  const sim = readJSON(KEYS.SIM, null);
+  const simBar = document.getElementById("simProgressBar");
+  if (sim && sim.status === "in_progress" && sim.stationIds[sim.currentIndex] === station.id) {
+    simBar.style.display = "inline-flex";
+    simBar.textContent = `Simulado: Estação ${sim.currentIndex + 1} de ${sim.stationIds.length}`;
+  } else {
+    simBar.style.display = "none";
+  }
+
+  const retryBadge = document.getElementById("targetedRetryBadge");
+  if (targetedRetryItem) {
+    retryBadge.style.display = "inline-flex";
+    retryBadge.textContent = `Treino focado: ${targetedRetryItem}`;
+  } else {
+    retryBadge.style.display = "none";
+  }
+
+  const learnPanel = document.getElementById("learnPanel");
+  if (currentMode === "learn" && !isBlind) {
+    learnPanel.style.display = "block";
+    learnPanel.innerHTML = `
+      <h4 style="color:#065f46; margin-bottom:6px;">🎓 Aula Rápida & Estratégia de Pontuação Máxima</h4>
+      <p style="font-size:13px; margin-bottom:6px;"><strong>Tema:</strong> ${station.title}</p>
+      <p style="font-size:13px; margin-bottom:6px;"><strong>Demonstração ideal:</strong> Apresentação + empatia → caracterização cronológica (ALICIDAE) → antecedentes/hábitos/alergias → consentimento e exame físico dirigido → exames justificados → diagnóstico definitivo verbalizado + conduta, retorno e sinais de alarme.</p>
+      <p style="font-size:12px; color:#047857;"><strong>Por que cada pergunta importa:</strong> No PEP do Revalida, itens de comunicação e segurança (alergias, sinais de alarme, retorno) somam pontos decisivos junto com o diagnóstico principal.</p>
+    `;
+  } else {
+    learnPanel.style.display = "none";
+  }
+
+  document.getElementById("hintButtons").style.display = currentMode === "guided" ? "flex" : "none";
+  document.getElementById("chatMessages").innerHTML = `<div class="msg msg-system">Paciente em silêncio aguardando sua apresentação.</div>`;
+  document.getElementById("chatInput").value = "";
+
+  updateGpsButton();
+  document.getElementById("voiceSelector").value = localStorage.getItem(KEYS.VOICE) || "EDGE_NEURAL";
+  MicController.refreshDevices();
+  showView("station");
+  startTimer();
+  setTimeout(() => document.getElementById("chatInput")?.focus(), 50);
+}
+
+function leaveStation() {
+  stopTimer();
+  stopAllSpeech();
+  MicController.stop();
+  showView("catalog");
+}
+
+function startTimer() {
+  stopTimer();
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    if (timerPaused) return;
+    timerSeconds--;
+    updateTimerUI();
+    if (timerSeconds <= 0) {
+      stopTimer();
+      appendMessage("system", "Tempo esgotado (10:00). Você pode encerrar para ver a devolutiva PEP.");
+    }
+  }, 1000);
+}
+function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+function toggleTimerPause() { timerPaused = !timerPaused; }
+function updateTimerUI() {
+  const m = String(Math.floor(Math.max(0, timerSeconds) / 60)).padStart(2, "0");
+  const s = String(Math.max(0, timerSeconds) % 60).padStart(2, "0");
+  document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+}
+
+function showHint(level) {
+  if (!currentStation) return;
+  let txt = "";
+  if (level === 1) txt = "Dica 1 (sutil): Comece acolhendo e investigando cronologia, intensidade e fatores de melhora/piora antes de pedir exames.";
+  if (level === 2) txt = "Dica 2 (direcionada): Verbalize consentimento antes do exame físico, pergunte alergias/medicações em uso e investigue sinais de alarme.";
+  if (level === 3) txt = `Dica 3 (checklist): ${currentStation.tasks.join(" • ")}`;
+  appendMessage("system", txt);
+}
+
+function appendMessage(role, text, extraHtml = "") {
+  const box = document.getElementById("chatMessages");
+  const div = document.createElement("div");
+  div.className = `msg ${role === "user" ? "msg-user" : role === "actor" ? "msg-actor" : role === "exam" ? "msg-exam" : "msg-system"}`;
+  div.textContent = text;
+  if (extraHtml) {
+    const span = document.createElement("div");
+    span.style.marginTop = "6px";
+    span.innerHTML = extraHtml;
+    div.appendChild(span);
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function clearChatInput() {
+  const input = document.getElementById("chatInput");
+  input.value = "";
+  MicController.resetTranscript();
+  MicController.setState("idle", "⚪ Desativado — Texto limpo");
+  input.focus();
+}
+
+/* ========================
+   10. MICROFONE REAL, MEDIDOR DE ÁUDIO & RECONEXÃO
+======================== */
+const MicController = (() => {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  let desiredActive = false;
+  let active = false;
+  let restarting = false;
+  let baseText = "";
+  let finalText = "";
+  let currentTargetId = "chatInput";
+  let onDiagCallback = null;
+  let selectedDeviceId = localStorage.getItem(KEYS.MIC_DEVICE) || "";
+
+  let audioCtx = null;
+  let analyser = null;
+  let meterStream = null;
+  let meterRaf = null;
+
+  function getTargetInput() { return document.getElementById(currentTargetId) || document.getElementById("chatInput"); }
+
+  function setState(state, msg) {
+    const btn = document.getElementById("micBtn");
+    if (btn) {
+      btn.className = `mic-btn mic-${state}`;
+      const icons = { idle: "🎤", listening: "🔴", speaking: "🟢", processing: "🔵", error: "🟠" };
+      btn.textContent = icons[state] || "🎤";
+    }
+    const statusEl = document.getElementById("micStatus");
+    if (statusEl && msg) statusEl.textContent = msg;
+
+    const testBtn = document.getElementById("micTestToggleBtn");
+    if (testBtn) testBtn.textContent = desiredActive ? "Parar teste de fala" : "Iniciar teste de fala";
+  }
+
+  function updateMeterUI(pct) {
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    const f1 = document.getElementById("audioMeterFill");
+    const p1 = document.getElementById("audioMeterPct");
+    if (f1) f1.style.width = `${clamped}%`;
+    if (p1) p1.textContent = `${clamped}%`;
+    const f2 = document.getElementById("testAudioMeterFill");
+    const p2 = document.getElementById("testAudioMeterPct");
+    if (f2) f2.style.width = `${clamped}%`;
+    if (p2) p2.textContent = `${clamped}%`;
+  }
+
+  async function startAudioMeter() {
+    stopAudioMeter();
+    if (!navigator.mediaDevices?.getUserMedia) return;
+    try {
+      const audioConstraints = selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : true;
+      meterStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioCtx = new AudioContextClass();
+      const src = audioCtx.createMediaStreamSource(meterStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+
+      const tick = () => {
+        if (!analyser) return;
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const avg = sum / data.length;
+        const pct = Math.min(100, (avg / 90) * 100);
+        updateMeterUI(pct);
+        if (active && pct > 12) {
+          setState("speaking", "🟢 Detectando sua voz…");
+        } else if (active) {
+          setState("listening", "🔴 Escutando… fale em pt-BR");
+        }
+        meterRaf = requestAnimationFrame(tick);
+      };
+      meterRaf = requestAnimationFrame(tick);
+    } catch {}
+  }
+
+  function stopAudioMeter() {
+    if (meterRaf) { cancelAnimationFrame(meterRaf); meterRaf = null; }
+    if (meterStream) { meterStream.getTracks().forEach(t => t.stop()); meterStream = null; }
+    if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; analyser = null; }
+    updateMeterUI(0);
+  }
+
+  async function refreshDevices() {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const inputs = devices.filter(d => d.kind === "audioinput");
+      const selects = [document.getElementById("micDeviceSelect"), document.getElementById("micTestDeviceSelect")].filter(Boolean);
+      for (const sel of selects) {
+        sel.innerHTML = `<option value="">Mic: Automático</option>` + inputs.map((d, i) =>
+          `<option value="${d.deviceId}">${d.label || `Microfone ${i + 1}`}</option>`
+        ).join("");
+        sel.value = selectedDeviceId;
+      }
+    } catch {}
+  }
+
+  function selectDevice(deviceId) {
+    selectedDeviceId = deviceId || "";
+    localStorage.setItem(KEYS.MIC_DEVICE, selectedDeviceId);
+    refreshDevices();
+    if (desiredActive) {
+      stop();
+      setTimeout(() => toggle({ targetElementId: currentTargetId, onDiag: onDiagCallback }), 150);
+    }
+  }
+
+  async function ensurePermissionOnlyWhenNeeded() {
+    if (location.protocol === "file:") return true;
+    try {
+      if (navigator.permissions?.query) {
+        const perm = await navigator.permissions.query({ name: "microphone" });
+        if (perm.state === "granted") {
+          await refreshDevices();
+          return true;
+        }
+      }
+    } catch {}
+    if (!navigator.mediaDevices?.getUserMedia) return true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+      await refreshDevices();
+      return true;
+    } catch (e) {
+      setState("error", "🟠 Falha na captura — permissão de microfone negada");
+      onDiagCallback?.();
+      return false;
+    }
+  }
+
+  function createRecognizer() {
+    const r = new SpeechRec();
+    r.lang = "pt-BR";
+    r.continuous = true;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+
+    r.onstart = () => {
+      active = true;
+      restarting = false;
+      setState("listening", "🔴 Escutando… fale em pt-BR");
+    };
+
+    r.onresult = (event) => {
+      if (isSpeakingOutput) return;
+      const input = getTargetInput();
+      let interim = "";
+      let builtFinal = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0]?.transcript || "";
+        if (event.results[i].isFinal) builtFinal += transcript + " ";
+        else interim += transcript;
+      }
+      if (builtFinal.trim()) {
+        finalText = (finalText + " " + builtFinal).replace(/\s+/g, " ").trim();
+        setState("processing", "🔵 Transcrevendo…");
+      }
+      if (input) {
+        input.value = [baseText, finalText, interim.trim()].filter(Boolean).join(" ");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    };
+
+    r.onerror = (e) => {
+      if (e.error === "aborted") return;
+      if (e.error === "no-speech" && desiredActive) return;
+      setState("error", e.error === "not-allowed" ? "🟠 Permissão negada" : `🟠 Falha na captura (${e.error})`);
+      onDiagCallback?.();
+    };
+
+    r.onend = () => {
+      active = false;
+      const input = getTargetInput();
+      if (finalText && input) {
+        input.value = [baseText, finalText].filter(Boolean).join(" ").trim();
+      }
+      if (desiredActive && !restarting) {
+        restarting = true;
+        baseText = (input?.value || "").trim();
+        finalText = "";
+        setTimeout(() => {
+          if (!desiredActive) return;
+          try {
+            rec = createRecognizer();
+            rec.start();
+          } catch {
+            restarting = false;
+            desiredActive = false;
+            stopAudioMeter();
+            setState("error", "🟠 Falha ao reiniciar microfone");
+          }
+        }, 120);
+        return;
+      }
+      stopAudioMeter();
+      setState("idle", "⚪ Desativado — texto preservado");
+    };
+    return r;
+  }
+
+  async function toggle(opts = {}) {
+    stopAllSpeech();
+    if (opts.targetElementId) currentTargetId = opts.targetElementId;
+    if (opts.onDiag) onDiagCallback = opts.onDiag;
+
+    if (desiredActive) {
+      stop();
+      return;
+    }
+    if (!SpeechRec) {
+      setState("error", "🟠 Web SpeechRecognition indisponível neste navegador");
+      onDiagCallback?.();
+      return;
+    }
+
+    const ok = await ensurePermissionOnlyWhenNeeded();
+    if (!ok) return;
+
+    const input = getTargetInput();
+    baseText = (input?.value || "").trim();
+    finalText = "";
+    desiredActive = true;
+
+    await startAudioMeter();
+
+    try {
+      rec = createRecognizer();
+      rec.start();
+    } catch {
+      desiredActive = false;
+      stopAudioMeter();
+      setState("error", "🟠 Falha ao iniciar captura");
+      onDiagCallback?.();
+    }
+  }
+
+  function stop() {
+    desiredActive = false;
+    restarting = false;
+    active = false;
+    try { rec?.abort(); } catch {}
+    rec = null;
+    stopAudioMeter();
+    setState("idle", "⚪ Desativado — texto preservado");
+  }
+
+  function resetTranscript() {
+    baseText = "";
+    finalText = "";
+  }
+
+  function resumeAfterSpeech() {
+    if (!desiredActive || active || !SpeechRec) return;
+    const input = getTargetInput();
+    baseText = (input?.value || "").trim();
+    finalText = "";
+    try {
+      rec = createRecognizer();
+      rec.start();
+    } catch {}
+  }
+
+  return { toggle, stop, resetTranscript, refreshDevices, selectDevice, setState, resumeAfterSpeech };
+})();
+
+function stopAllSpeech() {
+  isSpeakingOutput = false;
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch {}
+  }
+  if (activeAudioEl) {
+    try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch {}
+    activeAudioEl = null;
+  }
+}
+
+/* ========================
+   11. VOZ NEURAL EDGE (GRATUITA) + GEMINI TTS
+======================== */
+function saveVoicePreference() {
+  localStorage.setItem(KEYS.VOICE, document.getElementById("voiceSelector").value);
+}
+function toggleGpsFallback() {
+  allowGpsFallback = !allowGpsFallback;
+  localStorage.setItem(KEYS.GPS, allowGpsFallback ? "1" : "0");
+  updateGpsButton();
+}
+function updateGpsButton() {
+  const btn = document.getElementById("gpsToggleBtn");
+  if (btn) btn.textContent = allowGpsFallback ? "GPS: ON" : "GPS: OFF";
+}
+function getSelectedVoiceName() {
+  const pref = localStorage.getItem(KEYS.VOICE) || "EDGE_NEURAL";
+  if (pref !== "AUTO" && pref !== "EDGE_NEURAL") return pref;
+  return currentStation?.gender === "F" ? "Aoede" : "Orus";
+}
+function setVoiceStatus(txt, isError = false) {
+  const pill = document.getElementById("voiceStatusPill");
+  if (!pill) return;
+  pill.textContent = `Voz: ${txt}`;
+  pill.className = `pill ${isError ? "pill-red" : "pill-gray"}`;
+}
+
+function pickEdgePtBrVoice(gender = "F") {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const ptVoices = voices.filter(v => (v.lang || "").toLowerCase().startsWith("pt-br") || (v.lang || "").toLowerCase() === "pt_br");
+  if (!ptVoices.length) return null;
+
+  const neural = ptVoices.filter(v => /natural|online|neural/i.test(v.name));
+  const pool = neural.length ? neural : ptVoices;
+
+  const isFem = gender === "F";
+  const femNames = /francisca|thalita|brenda|maria|luciana|fernanda|helena/i;
+  const mascNames = /antonio|fabio|nicolau|julio|daniel|felipe|ricardo/i;
+
+  const match = pool.find(v => isFem ? femNames.test(v.name) : mascNames.test(v.name));
+  return match || pool[0] || null;
+}
+
+function speakBrowserFallback(text, showLabel = false) {
+  if (!("speechSynthesis" in window)) {
+    setVoiceStatus("Navegador sem suporte a voz", true);
+    return;
+  }
+  stopAllSpeech();
+  isSpeakingOutput = true;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "pt-BR";
+  u.rate = 1.03;
+
+  const chosen = pickEdgePtBrVoice(currentStation?.gender || "F");
+  if (chosen) {
+    u.voice = chosen;
+    u.lang = chosen.lang;
+  }
+  u.onend = u.onerror = () => {
+    isSpeakingOutput = false;
+    MicController.resumeAfterSpeech();
+  };
+
+  if (showLabel) {
+    const shortName = chosen ? chosen.name.replace(/Microsoft |Online |\(Natural\) - Portuguese \(Brazil\)/gi, "").trim() : "pt-BR";
+    setVoiceStatus(`Edge (${shortName})`);
+  }
+  window.speechSynthesis.speak(u);
+}
+
+function pcmBase64ToWavUrl(base64Pcm, sampleRate = 24000) {
+  const raw = atob(base64Pcm);
+  const pcmLen = raw.length;
+  const buffer = new ArrayBuffer(44 + pcmLen);
+  const view = new DataView(buffer);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + pcmLen, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, pcmLen, true);
+  for (let i = 0; i < pcmLen; i++) view.setUint8(44 + i, raw.charCodeAt(i));
+  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+
+async function speakText(text) {
+  const clean = String(text || "").replace(/[*#_`]/g, "").trim();
+  if (!clean) return;
+
+  const pref = localStorage.getItem(KEYS.VOICE) || "EDGE_NEURAL";
+  if (pref === "EDGE_NEURAL") {
+    speakBrowserFallback(clean, true);
+    return;
+  }
+
+  if (Date.now() < ttsCooldownUntil) {
+    const secs = Math.ceil((ttsCooldownUntil - Date.now()) / 1000);
+    setVoiceStatus(`Cota 429 (aguarde ${secs}s)`, true);
+    if (allowGpsFallback) speakBrowserFallback(clean, false);
+    return;
+  }
+  const voiceName = getSelectedVoiceName();
+  try {
+    setVoiceStatus(`Sintetizando (${voiceName})...`);
+    const res = await fetchGeminiUnified("gemini-2.5-flash-preview-tts", {
+      contents: [{ parts: [{ text: clean.slice(0, 400) }] }],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+      }
+    });
+    if (res.status === 429) {
+      ttsCooldownUntil = Date.now() + 25000;
+      setVoiceStatus("Cota/limite 429 (pausa 25s)", true);
+      if (allowGpsFallback) speakBrowserFallback(clean, false);
+      return;
+    }
+    const raw = await res.text();
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${raw.slice(0, 180)}`);
+    const data = JSON.parse(raw);
+    const audioB64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+    if (!audioB64) throw new Error("Áudio ausente na resposta");
+    stopAllSpeech();
+    isSpeakingOutput = true;
+    const url = pcmBase64ToWavUrl(audioB64, 24000);
+    const audio = new Audio(url);
+    activeAudioEl = audio;
+    audio.onended = audio.onerror = () => {
+      URL.revokeObjectURL(url);
+      if (activeAudioEl === audio) activeAudioEl = null;
+      isSpeakingOutput = false;
+      MicController.resumeAfterSpeech();
+    };
+    await audio.play();
+    setVoiceStatus(`Neural (${voiceName})`);
+  } catch (err) {
+    isSpeakingOutput = false;
+    setVoiceStatus(`Indisponível (${err.message})`, true);
+    if (allowGpsFallback) speakBrowserFallback(clean, false);
+  }
+}
+
+function testSelectedNeuralVoice() {
+  speakText("Olá doutor, estou pronto para iniciar a consulta.");
+}
+
+/* ========================
+   12. ATOR GEMINI, ANTI-SPOILER & ENVIO CORRIGIDO
+======================== */
+function buildActorSystemPrompt() {
+  const retryRule = targetedRetryItem ? `
+MODO DE REPETIÇÃO FOCADA: Cobre especificamente a tarefa "${targetedRetryItem}".` : "";
+  return `Você é um ator simulado e chefe de estação em uma prova prática RIGOROSA do Revalida INEP (${currentStation.area}, cenário: ${currentStation.setting}).
+Título interno (PROIBIDO revelar, insinuar ou usar sinônimos diagnósticos): ${currentStation.title}.
+${retryRule}
+REGRAS ESTRITAS DE CONDUTA E DIFICULDADE:
+1. O usuário é sempre o médico candidato. Responda em português brasileiro natural, 1 a 2 frases curtas em primeira pessoa.
+2. Não escreva rubricas, asteriscos, aspas ou explicações didáticas. Nunca dê dicas, notas, diferenciais ou sugestões de conduta.
+3. NÍVEL DE PROVA REAL (MAIS DIFÍCIL):
+   - Não antecipe sintomas, fatores de risco ou achados não perguntados. Se o candidato fizer uma pergunta vaga ("o que mais sente?", "algo diferente?"), responda de forma inespecífica ou diga que não notou nada além do já dito.
+   - Revele detalhes específicos apenas quando o candidato perguntar diretamente por aquele sistema/sintoma/antecedente.
+4. REGRA ABSOLUTA DO EXAME FÍSICO E IMPRESSOS (ZERO DIAGNÓSTICO):
+   - Ao entregar dados como "Chefe de estação —", descreva APENAS achados semiológicos crus, objetivos e neutros (valores numéricos, sinais vitais, localização, consistência, presença/ausência de dor, ruídos, macicez, edema, temperatura).
+   - É TERMINANTEMENTE PROIBIDO usar termos que entreguem o diagnóstico ou interpretem o achado, como: "compatível com", "sugestivo de", "típico de", "característico de", "indicando", "bexigoma", "chofre vesical", "obstrução", "isquemia", "infecção", "abdome agudo", ou qualquer nome de doença/síndrome.
+   - Entregue somente a parte do exame físico que o candidato solicitou explicitamente.
+5. Respeite negações ("não peço ECG agora"), intenções futuras ("se piorar eu peço") e autocorreções ("direita... digo, esquerda").`;
+}
+
+function sanitizeStationReply(text) {
+  let out = String(text || "").trim();
+  if (!out) return out;
+  out = out.replace(/\b(compat[íi]vel com|sugestiv[oa] de|t[íi]pic[oa] de|caracter[íi]stic[oa] de|indicando|diagn[oó]stico de)\b/gi, "achado isolado em");
+  out = out.replace(/\b(bexigoma|chofre vesical|globo vesical)\b/gi, "volume palpável em região suprapúbica");
+  return out;
+}
+
+function retryLastFailedMessage() {
+  if (!lastFailedMessage) return;
+  const input = document.getElementById("chatInput");
+  input.value = lastFailedMessage;
+  input.focus();
+  sendCandidateMessage();
+}
+
+async function sendCandidateMessage() {
+  if (isSending) return;
+  const input = document.getElementById("chatInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const text = (input.value || "").trim();
+  if (!text || !currentStation) return;
+
+  isSending = true;
+  sendBtn.disabled = true;
+  MicController.stop();
+  MicController.resetTranscript();
+  input.value = "";
+  input.focus();
+
+  appendMessage("user", text);
+  chatHistory.push({ role: "user", parts: [{ text }] });
+
+  const releasedNow = ExamReleaseEngine.releaseForStation(currentStation.id, text);
+  if (releasedNow.length) {
+    const names = releasedNow.map(r => r.label).join(", ");
+    const btnHtml = releasedNow.map(r => `<button class="btn btn-sm" style="margin-right:6px;" onclick="openExamModal('${r.key}')">${r.hasOfficialData ? "📄" : "⚠️"} Abrir ${r.label}</button>`).join("");
+    appendMessage("exam", `Chefe de estação — Impressos/exames liberados (${releasedNow.length}): ${names}.`, btnHtml);
+  }
+
+  try {
+    const res = await fetchGeminiUnified("gemini-3.5-flash-lite", {
+      systemInstruction: { parts: [{ text: buildActorSystemPrompt() }] },
+      contents: chatHistory
+    });
+    const raw = await res.text();
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${raw.slice(0, 180)}`);
+    const data = JSON.parse(raw);
+    const rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "Pode repetir a pergunta, por favor?";
+    const reply = sanitizeStationReply(rawReply);
+    chatHistory.push({ role: "model", parts: [{ text: reply }] });
+    lastFailedMessage = "";
+    appendMessage("actor", reply);
+    speakText(reply);
+  } catch (err) {
+    lastFailedMessage = text;
+    const fallback = err.message === "SEM_CHAVE"
+      ? "Sem chave API configurada localmente. Publique no Netlify (proxy /api/gemini) ou informe uma chave no botão API."
+      : `Erro ao consultar o ator (${err.message}).`;
+    appendMessage("system", fallback, `<button class="btn btn-sm" onclick="retryLastFailedMessage()">↻ Reenviar mensagem</button>`);
+  } finally {
+    isSending = false;
+    sendBtn.disabled = false;
+    input.focus();
+  }
+}
+
+/* ========================
+   13. ENCERRAMENTO & DEVOLUTIVA PEP
+======================== */
+function finishStation() {
+  stopTimer();
+  stopAllSpeech();
+  MicController.stop();
+  if (!currentStation) return;
+
+  const userTurns = chatHistory.filter(m => m.role === "user").map(m => m.parts[0].text.toLowerCase()).join(" ");
+  const hasExamReleased = releasedExams.size > 0;
+  const checks = [
+    { item: "01. Abertura e identificação", max: 1.0, ok: /bom dia|boa tarde|boa noite|olá|meu nome|sou o dr|sou a dra|médic/.test(userTurns), hint: "Apresente-se com nome e função no início." },
+    { item: "02. Caracterização clínica (ALICIDAE)", max: 2.5, ok: /quando|começou|onde|dói|intensidade|piora|melhora|irradia/.test(userTurns), hint: "Explore início, localização, intensidade, irradiação e fatores associados." },
+    { item: "03. Antecedentes, hábitos e alergias", max: 1.5, ok: /alergia|remédio|medicação|doença|fuma|álcool|família|cirurgia/.test(userTurns), hint: "Pergunte alergias, medicações em uso, antecedentes e hábitos." },
+    { item: "04. Exame físico e exames complementares", max: 2.0, ok: hasExamReleased || /exame|examinar|pressão|sinais vitais|ausculta|palpa|hemograma|ecg|raio|ultrassom|tomografia/.test(userTurns), hint: "Verbalize consentimento e solicite exame físico + complementares pertinentes." },
+    { item: "05. Diagnóstico, conduta e sinais de alarme", max: 3.0, ok: /diagnóstico|hipótese|tratamento|antibiótico|interna|retorno|alarme|procurar/.test(userTurns), hint: "Verbalize diagnóstico definitivo, plano terapêutico, retorno e sinais de alarme." }
+  ];
+
+  let total = 0;
+  const failed = [];
+  const rows = checks.map(c => {
+    const got = c.ok ? c.max : 0;
+    total += got;
+    if (!c.ok) failed.push(c.item);
+    return `<tr>
+      <td><strong>${c.item}</strong></td>
+      <td>${c.ok ? '<span class="pill">Adequado</span>' : '<span class="pill pill-red">Inadequado</span>'}</td>
+      <td>${got.toFixed(2)} / ${c.max.toFixed(2)}</td>
+      <td>${c.ok ? 'Evidenciado na conversa.' : c.hint}</td>
+      <td>${c.ok ? '—' : `<button class="btn btn-sm" onclick="startStation(${currentStation.id}, { blind: false, mode: 'guided', retryItem: ${JSON.stringify(c.item).replace(/"/g, '&quot;')} })">Treinar só este ponto</button>`}</td>
+    </tr>`;
+  }).join("");
+
+  const criticalError = !checks[4].ok;
+  const days = recordSRSAndErrors(currentStation, total, criticalError, failed);
+
+  document.getElementById("debriefTitle").textContent = `Devolutiva PEP — #${currentStation.id} ${currentStation.title}`;
+  document.getElementById("debriefSubtitle").textContent = `Nota estimada: ${total.toFixed(2)} / 10,00 • Próxima revisão inteligente em ${days} dia(s).`;
+  document.getElementById("debriefBody").innerHTML = `
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Item PEP</th><th>Status</th><th>Obtido / Máx</th><th>O que faltou</th><th>Ação</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+
+  const sim = readJSON(KEYS.SIM, null);
+  const nextBtn = document.getElementById("nextSimStationBtn");
+  if (sim && sim.status === "in_progress" && sim.stationIds[sim.currentIndex] === currentStation.id) {
+    sim.results[currentStation.id] = total;
+    sim.currentIndex++;
+    if (sim.currentIndex >= sim.stationIds.length) {
+      sim.status = "completed";
+      nextBtn.style.display = "none";
+    } else {
+      nextBtn.style.display = "inline-flex";
+    }
+    writeJSON(KEYS.SIM, sim);
+  } else {
+    nextBtn.style.display = "none";
+  }
+
+  showView("debrief");
+}
+
+/* ========================
+   14. BOOTSTRAP
+======================== */
+document.addEventListener("DOMContentLoaded", () => {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  }
+  MicController.refreshDevices();
+  updateDashboardStats();
+  renderCatalog();
+  checkResumeSimBanner();
+});
+</script>
+</body>
+</html>
